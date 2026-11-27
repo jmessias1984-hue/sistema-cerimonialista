@@ -1,0 +1,154 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum StatusEvento {
+  orcamento
+  confirmado
+  em_andamento
+  concluido
+  cancelado
+}
+
+enum TipoEvento {
+  casamento
+  formatura
+  corporativo
+  aniversario
+  debutante
+  outro
+}
+
+enum StatusRoteiro {
+  rascunho
+  em_revisao_interna
+  aguardando_cliente
+  em_analise_cliente
+  ajustes_solicitados
+  aprovado
+  aprovado_final
+  distribuido
+  versao_execucao
+  cancelado
+}
+
+enum TipoUsuario {
+  cerimonialista
+  cliente
+  equipe
+}
+
+model Usuario {
+  id        String      @id @default(cuid())
+  nome      String
+  email     String      @unique
+  telefone  String?
+  tipo      TipoUsuario @default(cerimonialista)
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+
+  eventosCriados     Evento[]              @relation("CriadoPor")
+  historicos         HistoricoAprovacao[]
+  comentarios        ComentarioRoteiro[]
+  versoesCriadas     RoteiroVersao[]
+}
+
+model Cliente {
+  id        String   @id @default(cuid())
+  nome      String
+  email     String?
+  telefone  String?
+  documento String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  eventos Evento[]
+}
+
+model Evento {
+  id            String       @id @default(cuid())
+  titulo        String
+  tipoEvento    TipoEvento   @default(casamento)
+  dataEvento    DateTime
+  horarioInicio String?
+  local         String?
+  statusEvento  StatusEvento @default(orcamento)
+  observacoes   String?
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  clienteId   String
+  cliente     Cliente  @relation(fields: [clienteId], references: [id])
+  criadoPorId String?
+  criadoPor   Usuario? @relation("CriadoPor", fields: [criadoPorId], references: [id])
+
+  roteiro Roteiro?
+}
+
+model Roteiro {
+  id           String        @id @default(cuid())
+  statusAtual  StatusRoteiro @default(rascunho)
+  versaoAtual  Int           @default(1)
+  bloqueado    Boolean       @default(false)
+  aprovadoEm   DateTime?
+  aprovadoPor  String?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  eventoId String @unique
+  evento   Evento @relation(fields: [eventoId], references: [id], onDelete: Cascade)
+
+  versoes    RoteiroVersao[]
+  historicos HistoricoAprovacao[]
+}
+
+model RoteiroVersao {
+  id               String   @id @default(cuid())
+  numeroVersao     Int
+  conteudo         String   // JSON stringificado
+  observacao       String?
+  isVersaoExecucao Boolean  @default(false)
+  createdAt        DateTime @default(now())
+
+  roteiroId  String
+  roteiro    Roteiro  @relation(fields: [roteiroId], references: [id], onDelete: Cascade)
+  criadoPorId String?
+  criadoPor   Usuario? @relation(fields: [criadoPorId], references: [id])
+
+  comentarios ComentarioRoteiro[]
+  historicos  HistoricoAprovacao[]
+
+  @@unique([roteiroId, numeroVersao])
+}
+
+model HistoricoAprovacao {
+  id             String        @id @default(cuid())
+  statusAnterior StatusRoteiro?
+  statusNovo     StatusRoteiro
+  comentario     String?
+  createdAt      DateTime      @default(now())
+
+  roteiroId   String
+  roteiro     Roteiro       @relation(fields: [roteiroId], references: [id], onDelete: Cascade)
+  versaoId    String?
+  versao      RoteiroVersao? @relation(fields: [versaoId], references: [id])
+  alteradoPorId String?
+  alteradoPor   Usuario?    @relation(fields: [alteradoPorId], references: [id])
+}
+
+model ComentarioRoteiro {
+  id        String   @id @default(cuid())
+  comentario String
+  resolvido Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  versaoId String
+  versao   RoteiroVersao @relation(fields: [versaoId], references: [id], onDelete: Cascade)
+  autorId  String?
+  autor    Usuario?      @relation(fields: [autorId], references: [id])
+}
