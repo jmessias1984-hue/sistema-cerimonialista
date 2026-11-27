@@ -1,6 +1,5 @@
 import { prisma } from '@/lib/prisma'
-import { formatDate, formatDateTime } from '@/lib/utils'
-import { STATUS_LABELS, STATUS_COLORS } from '@/lib/status'
+import { formatDate } from '@/lib/utils'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { ArrowLeft, MapPin, Calendar, User, FileText } from 'lucide-react'
@@ -32,7 +31,7 @@ export default async function EventoDetailPage({ params }: Props) {
           historicos: {
             orderBy: { createdAt: 'desc' },
             include: { alteradoPor: true },
-            take: 20,
+            take: 30,
           },
         },
       },
@@ -54,7 +53,6 @@ export default async function EventoDetailPage({ params }: Props) {
         </div>
       </div>
 
-      {/* Info do Evento */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div className="card p-4 flex items-start gap-3">
           <Calendar className="w-5 h-5 text-brand-600 mt-0.5" />
@@ -81,11 +79,14 @@ export default async function EventoDetailPage({ params }: Props) {
         </div>
       </div>
 
-      {/* Painel do Roteiro */}
       {evento.roteiro ? (
-        <RoteiroPanel roteiro={evento.roteiro} eventoId={evento.id} />
+        <RoteiroPanel roteiro={JSON.parse(JSON.stringify(evento.roteiro))} />
       ) : (
         <div className="card p-12 text-center">
           <FileText className="w-12 h-12 text-slate-300 mx-auto mb-4" />
           <p className="text-slate-500 mb-4">Este evento ainda não possui roteiro.</p>
-         _content_truncated_for_budget_constraints
+        </div>
+      )}
+    </div>
+  )
+}
