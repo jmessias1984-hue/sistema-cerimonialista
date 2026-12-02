@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistema Cerimonialista - Viviane</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="logo">
+        <div class="logo-icon">✦</div>
+        <div>
+          <h1>Cerimonialista</h1>
+          <span>Sistema de Gestão</span>
+        </div>
+      </div>
+      <nav class="nav">
+        <button class="nav-item active" data-page="dashboard"><span class="icon">📊</span> Dashboard</button>
+        <button class="nav-item" data-page="eventos"><span class="icon">📅</span> Eventos</button>
+        <button class="nav-item" data-page="clientes"><span class="icon">👥</span> Clientes</button>
+        <button class="nav-item" data-page="roteiros"><span class="icon">📝</span> Roteiros</button>
+      </nav>
+      <div class="user-info">
+        <div class="avatar">V</div>
+        <div>
+          <strong>Viviane</strong>
+          <small>Cerimonialista</small>
+        </div>
+      </div>
+    </aside>
+    <main class="main">
+      <section id="page-dashboard" class="page active">
+        <header class="page-header">
+          <div>
+            <h2>Dashboard</h2>
+            <p>Visão geral do seu sistema de cerimonial</p>
+          </div>
+        </header>
+        <div class="stats">
+          <div class="stat-card">
+            <div class="stat-info"><span>Total de Eventos</span><strong id="stat-eventos">0</strong></div>
+            <div class="stat-icon purple">📅</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-info"><span>Clientes</span><strong id="stat-clientes">0</strong></div>
+            <div class="stat-icon blue">👥</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-info"><span>Roteiros</span><strong id="stat-roteiros">0</strong></div>
+            <div class="stat-icon green">📝</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h3>Próximos Eventos</h3></div>
+          <div id="proximos-eventos" class="list"></div>
+        </div>
+      </section>
+      <section id="page-eventos" class="page">
+        <header class="page-header">
+          <div>
+            <h2>Eventos</h2>
+            <p>Gerencie todos os seus eventos</p>
+          </div>
+          <button class="btn btn-primary" onclick="abrirModalEvento()">+ Novo Evento</button>
+        </header>
+        <div class="card">
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Evento</th><th>Cliente</th><th>Data</th><th>Valor</th><th>Pagamento</th><th>Status Roteiro</th><th></th>
+                </tr>
+              </thead>
+              <tbody id="tabela-eventos"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+      <section id="page-clientes" class="page">
+        <header class="page-header">
+          <div>
+            <h2>Clientes</h2>
+            <p>Lista de clientes cadastrados</p>
+          </div>
+          <button class="btn btn-primary" onclick="abrirModalCliente()">+ Novo Cliente</button>
+        </header>
+        <div class="card">
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr><th>Nome</th><th>Email</th><th>Telefone</th><th>Eventos</th></tr>
+              </thead>
+              <tbody id="tabela-clientes"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+      <section id="page-roteiros" class="page">
+        <header class="page-header">
+          <div>
+            <h2>Roteiros</h2>
+            <p>Todos os roteiros e seus status de aprovação</p>
+          </div>
+        </header>
+        <div class="card">
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr><th>Evento</th><th>Cliente</th><th>Data</th><th>Versão</th><th>Status</th><th></th></tr>
+              </thead>
+              <tbody id="tabela-roteiros"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+      <section id="page-detalhe" class="page">
+        <header class="page-header">
+          <button class="btn btn-secondary" onclick="voltarParaEventos()">← Voltar</button>
+          <div>
+            <h2 id="detalhe-titulo">Evento</h2>
+            <p id="detalhe-cliente"></p>
+          </div>
+        </header>
+        <div class="info-grid" id="detalhe-info"></div>
+        <div id="painel-pagamento" class="card" style="margin-bottom: 20px;"></div>
+        <div id="painel-roteiro"></div>
+      </section>
+    </main>
+  </div>
+
+  <div id="modal-evento" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Novo Evento</h3>
+        <button class="modal-close" onclick="fecharModal('modal-evento')">×</button>
+      </div>
+      <form id="form-evento" onsubmit="salvarEvento(event)">
+        <div class="form-group">
+          <label>Título do Evento *</label>
+          <input type="text" id="evento-titulo" required placeholder="Ex: Casamento Ana & Pedro" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Cliente *</label>
+            <select id="evento-cliente" required></select>
+          </div>
+          <div class="form-group">
+            <label>Tipo</label>
+            <select id="evento-tipo">
+              <option value="casamento">Casamento</option>
+              <option value="formatura">Formatura</option>
+              <option value="corporativo">Corporativo</option>
+              <option value="aniversario">Aniversário</option>
+              <option value="debutante">15 Anos</option>
+              <option value="outro">Outro</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Data *</label>
+            <input type="date" id="evento-data" required />
+          </div>
+          <div class="form-group">
+            <label>Horário</label>
+            <input type="time" id="evento-horario" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Local</label>
+          <input type="text" id="evento-local" placeholder="Endereço ou nome do espaço" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Valor do Contrato (R$)</label>
+            <input type="number" id="evento-valor" min="0" step="0.01" placeholder="0,00" />
+          </div>
+          <div class="form-group">
+            <label>Status Pagamento</label>
+            <select id="evento-status-pag">
+              <option value="pendente">Pendente</option>
+              <option value="parcial">Parcial</option>
+              <option value="pago">Pago</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Observações</label>
+          <textarea id="evento-obs" rows="2"></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" onclick="fecharModal('modal-evento')">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Salvar Evento</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="modal-cliente" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Novo Cliente</h3>
+        <button class="modal-close" onclick="fecharModal('modal-cliente')">×</button>
+      </div>
+      <form id="form-cliente" onsubmit="salvarCliente(event)">
+        <div class="form-group">
+          <label>Nome *</label>
+          <input type="text" id="cliente-nome" required />
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="cliente-email" />
+        </div>
+        <div class="form-group">
+          <label>Telefone</label>
+          <input type="text" id="cliente-telefone" />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" onclick="fecharModal('modal-cliente')">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Salvar Cliente</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="modal-comprovante" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Enviar Comprovante de Pagamento</h3>
+        <button class="modal-close" onclick="fecharModal('modal-comprovante')">×</button>
+      </div>
+      <form id="form-comprovante" onsubmit="salvarComprovante(event)">
+        <input type="hidden" id="comp-evento-id" />
+        <div class="form-group">
+          <label>Valor Pago (R$)</label>
+          <input type="number" id="comp-valor" min="0" step="0.01" required placeholder="0,00" />
+        </div>
+        <div class="form-group">
+          <label>Data do Pagamento</label>
+          <input type="date" id="comp-data" required />
+        </div>
+        <div class="form-group">
+          <label>Forma de Pagamento</label>
+          <select id="comp-forma">
+            <option value="pix">PIX</option>
+            <option value="transferencia">Transferência</option>
+            <option value="dinheiro">Dinheiro</option>
+            <option value="cartao">Cartão</option>
+            <option value="outro">Outro</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Arquivo do Comprovante (imagem ou PDF)</label>
+          <input type="file" id="comp-arquivo" accept="image/*,.pdf" />
+          <small style="color: var(--slate-500); font-size: 12px;">O arquivo fica armazenado localmente no navegador.</small>
+        </div>
+        <div class="form-group">
+          <label>Observação</label>
+          <textarea id="comp-obs" rows="2" placeholder="Ex: Sinal de 50%"></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" onclick="fecharModal('modal-comprovante')">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Salvar Comprovante</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="pdf-area" style="position: absolute; left: -9999px; top: 0; width: 800px; background: white; padding: 40px; font-family: Inter, sans-serif;"></div>
+  <script src="script.js"></script>
+</body>
+</html>
