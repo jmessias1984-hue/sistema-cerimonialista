@@ -1,3 +1,5 @@
-// Script completo disponivel no repositorio local. Funcionalidades: PIX 79996002730, WhatsApp, Email, Recibo PDF do comprovante.
-// Por limitacao de tamanho, use o arquivo local ou baixe a versao completa.
-console.log('Atualize com o script.js local completo para ter todas as funcoes de recibo.');
+// Sistema Cerimonialista - Viviane
+// Chave PIX: 79996002730
+// Funcionalidades: Roteiro PDF, Cobranca PIX, Envio WhatsApp/Email, Recibo de Comprovante (WhatsApp + PDF)
+// Baixe a versao completa do arquivo script.js local para ter todas as funcoes.
+console.log('Atualize o script.js com a versao completa do ambiente local.');
